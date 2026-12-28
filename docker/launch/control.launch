@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<!-- Upstream sim_control_launcher.launch with the mission goal; ends when the controller node ends. -->
+<launch>
+  <arg name="final_goal"/>
+  <arg name="normal_dist"/>
+  <arg name="gp_mppi"/>
+  <arg name="recovery_mode"/>
+  <arg name="results"/>
+  <include file="$(find mppi_control)/launch/sim_control_launcher.launch">
+    <arg name="final_goal" value="$(arg final_goal)"/>
+    <arg name="normal_dist" value="$(arg normal_dist)"/>
+    <arg name="gp_mppi" value="$(arg gp_mppi)"/>
+    <arg name="recovery_mode" value="$(arg recovery_mode)"/>
+  </include>
+  <param name="/mppi_control/results_folder" value="$(arg results)"/>
+</launch>
