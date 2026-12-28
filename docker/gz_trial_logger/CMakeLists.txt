@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.10)
+project(gz_trial_logger)
+find_package(gazebo REQUIRED)
+add_library(gz_trial_logger SHARED gz_trial_logger.cc)
+target_include_directories(gz_trial_logger SYSTEM PRIVATE ${GAZEBO_INCLUDE_DIRS})
+target_link_libraries(gz_trial_logger ${GAZEBO_LIBRARIES})
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${GAZEBO_CXX_FLAGS}")

@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<!-- Headless version of jackal_gazebo/launch/world_stage.launch (start pose as arguments; no gzclient, no
+     joystick) + gp_subgoal_sim.launch (no RViz) + the upstream costmap node. -->
+<launch>
+  <arg name="env_name"/>
+  <arg name="x"/>
+  <arg name="y"/>
+  <arg name="yaw"/>
+  <arg name="goal_x"/>
+  <arg name="goal_y"/>
+  <arg name="goal_yaw"/>
+  <arg name="gp"/>
+
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="gui" value="false"/>
+    <arg name="headless" value="true"/>
+    <arg name="use_sim_time" value="true"/>
+    <arg name="world_name" value="$(find jackal_gazebo)/worlds/$(arg env_name).world"/>
+    <arg name="extra_gazebo_args" value="-s libgz_trial_logger.so"/>
+  </include>
+
+  <include file="$(find jackal_gazebo)/launch/spawn_jackal.launch">
+    <arg name="x" value="$(arg x)"/>
+    <arg name="y" value="$(arg y)"/>
+    <arg name="z" value="1"/>
+    <arg name="yaw" value="$(arg yaw)"/>
+    <arg name="config" value="vlp_laser"/>
+    <arg name="joystick" value="false"/>
+  </include>
+  <node pkg="message_to_tf" type="message_to_tf" name="msg_to_tf" args="/ground_truth/odom"/>
+
+  <include file="$(find mppi_control)/launch/costmap_launcher.launch"/>
+
+  <group if="$(arg gp)">
+    <include file="$(find gp_subgoal)/launch/gp_subgoal_sim.launch">
+      <arg name="viz" value="false"/>
+    </include>
+    <!-- mission goal instead of the default (4, 4, 0) of gp_subgoals_sim.yaml -->
+    <param name="/gl_x" type="double" value="$(arg goal_x)"/>
+    <param name="/gl_y" type="double" value="$(arg goal_y)"/>
+    <param name="/gl_yaw" type="double" value="$(arg goal_yaw)"/>
+  </group>
+</launch>
